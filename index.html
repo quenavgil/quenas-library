@@ -1321,7 +1321,7 @@ let currentRating = 0;
 let currentSpicy = 0;
 let selectedTropes = [];
 let currentFilter = 'all';
-let currentLibraryYear = new Date().getFullYear();
+let currentLibraryYear = 'all';
 let currentCoupleFilter = 'all';
 let currentCoverDataURL = null;
 let currentFormat = 'physical';
@@ -1335,6 +1335,13 @@ let currentCoupleType = 'mf';
 let currentGenre = '';
 
 async function loadBooks() {
+  // Show localStorage immediately so screen isn't empty while Supabase loads
+  try {
+    const cached = localStorage.getItem('quena-books-v2');
+    if (cached) { books = JSON.parse(cached); renderAll(); }
+  } catch(e) {}
+
+  // Then load from Supabase and refresh
   try {
     const res = await fetch(SUPABASE_URL + '/rest/v1/books?select=*&order=created_at.asc&limit=1000', {
       headers: {
@@ -1345,34 +1352,16 @@ async function loadBooks() {
     });
     if (res.ok) {
       const rows = await res.json();
-      books = rows.map(r => r.data);
-      try { localStorage.setItem('quena-books-v2', JSON.stringify(books)); } catch(e) {}
-      // If no books in current year, fall back to most recent year that has books
-      const currentYearHasBooks = books.some(b => {
-        const d = b.dateEnd || b.dateStart || b.added;
-        return d && new Date(d).getFullYear() == currentLibraryYear;
-      });
-      if (!currentYearHasBooks && books.length > 0) {
-        const years = books.map(b => {
-          const d = b.dateEnd || b.dateStart || b.added;
-          return d ? new Date(d).getFullYear() : null;
-        }).filter(Boolean);
-        if (years.length > 0) currentLibraryYear = Math.max(...years);
+      if (rows.length > 0) {
+        books = rows.map(r => r.data);
+        try { localStorage.setItem('quena-books-v2', JSON.stringify(books)); } catch(e) {}
       }
     } else {
       const errText = await res.text();
       console.error('Supabase load error:', res.status, errText);
-      document.getElementById('emptyState').innerHTML = '<div style="color:red;font-size:12px;padding:10px">Load error ' + res.status + ': ' + errText.substring(0,100) + '</div>';
-      const val = localStorage.getItem('quena-books-v2');
-      if (val) books = JSON.parse(val);
     }
   } catch(e) {
     console.error('loadBooks exception:', e);
-    document.getElementById('emptyState').innerHTML = '<div style="color:red;font-size:12px;padding:10px">Connection error: ' + e.message + '</div>';
-    try {
-      const val = localStorage.getItem('quena-books-v2');
-      if (val) books = JSON.parse(val);
-    } catch(e2) { books = []; }
   }
   renderAll();
 }
