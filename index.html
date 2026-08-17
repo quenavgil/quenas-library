@@ -1335,13 +1335,6 @@ let currentCoupleType = 'mf';
 let currentGenre = '';
 
 async function loadBooks() {
-  // Show localStorage immediately so screen isn't empty while Supabase loads
-  try {
-    const cached = localStorage.getItem('quena-books-v2');
-    if (cached) { books = JSON.parse(cached); renderAll(); }
-  } catch(e) {}
-
-  // Then load from Supabase and refresh
   try {
     const res = await fetch(SUPABASE_URL + '/rest/v1/books?select=*&order=created_at.asc&limit=1000', {
       headers: {
@@ -1352,13 +1345,9 @@ async function loadBooks() {
     });
     if (res.ok) {
       const rows = await res.json();
-      if (rows.length > 0) {
-        books = rows.map(r => r.data);
-        try { localStorage.setItem('quena-books-v2', JSON.stringify(books)); } catch(e) {}
-      }
+      books = rows.map(r => r.data);
     } else {
-      const errText = await res.text();
-      console.error('Supabase load error:', res.status, errText);
+      console.error('Supabase load error:', res.status);
     }
   } catch(e) {
     console.error('loadBooks exception:', e);
