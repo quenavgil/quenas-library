@@ -1933,7 +1933,11 @@ function openAddModal() {
   const m = document.getElementById('addModal');
   m.classList.add('open'); document.body.classList.add('modal-open');
   const mb = m.querySelector('.modal-body');
-  if(mb) { mb.scrollTop = 0; setTimeout(function(){ mb.scrollTop = 0; }, 50); setTimeout(function(){ mb.scrollTop = 0; }, 150); }
+  if(mb) { mb.scrollTop = 0; }
+  m.scrollTop = 0;
+  setTimeout(function(){ if(mb) mb.scrollTop = 0; m.scrollTop = 0; }, 50);
+  setTimeout(function(){ if(mb) mb.scrollTop = 0; m.scrollTop = 0; }, 200);
+  setTimeout(function(){ if(mb) mb.scrollTop = 0; m.scrollTop = 0; }, 400);
 }
 function closeAddModal() { document.getElementById('addModal').classList.remove('open'); document.body.classList.remove('modal-open'); var btn=document.getElementById('saveBookBtn'); if(btn){btn.disabled=false;btn.textContent=btn.textContent.includes('Changes')?'Save Changes ✨':'Save to My Shelf ✨';} window.scrollTo(0,0); }
 
@@ -2197,7 +2201,11 @@ function openEditModal(idx) {
   editModal.classList.add('open');
   document.body.classList.add('modal-open');
   const editBody = editModal.querySelector('.modal-body');
-  if (editBody) { editBody.scrollTop = 0; setTimeout(function(){ editBody.scrollTop = 0; }, 50); setTimeout(function(){ editBody.scrollTop = 0; }, 150); }
+  if (editBody) { editBody.scrollTop = 0; }
+  editModal.scrollTop = 0;
+  setTimeout(function(){ if(editBody) editBody.scrollTop = 0; editModal.scrollTop = 0; }, 50);
+  setTimeout(function(){ if(editBody) editBody.scrollTop = 0; editModal.scrollTop = 0; }, 200);
+  setTimeout(function(){ if(editBody) editBody.scrollTop = 0; editModal.scrollTop = 0; }, 400);
 }
 
 // RE-READ
