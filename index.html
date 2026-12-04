@@ -1935,7 +1935,7 @@ function openAddModal() {
   const mb = m.querySelector('.modal-body');
   if(mb) { mb.scrollTop = 0; setTimeout(function(){ mb.scrollTop = 0; }, 50); setTimeout(function(){ mb.scrollTop = 0; }, 150); }
 }
-function closeAddModal() { document.getElementById('addModal').classList.remove('open'); document.body.classList.remove('modal-open'); var btn=document.getElementById('saveBookBtn'); if(btn){btn.disabled=false;btn.textContent=btn.textContent.includes('Changes')?'Save Changes ✨':'Save to My Shelf ✨';} }
+function closeAddModal() { document.getElementById('addModal').classList.remove('open'); document.body.classList.remove('modal-open'); var btn=document.getElementById('saveBookBtn'); if(btn){btn.disabled=false;btn.textContent=btn.textContent.includes('Changes')?'Save Changes ✨':'Save to My Shelf ✨';} window.scrollTo(0,0); }
 
 function setRating(n) {
   currentRating=n;
@@ -2218,7 +2218,7 @@ function openRereadModal(idx){
   document.getElementById('detailModal').classList.remove('open'); document.body.classList.remove('modal-open');
   document.getElementById('rereadModal').classList.add('open'); document.body.classList.add('modal-open');
 }
-function closeRereadModal(){ document.getElementById('rereadModal').classList.remove('open'); document.body.classList.remove('modal-open'); }
+function closeRereadModal(){ document.getElementById('rereadModal').classList.remove('open'); document.body.classList.remove('modal-open'); window.scrollTo(0,0); }
 
 function setRereadRating(n){
   currentRereadRating=n;
@@ -2513,6 +2513,7 @@ function openAddTBRModal() {
 function closeTBRModal() {
   document.getElementById('tbrModal').classList.remove('open');
   document.body.classList.remove('modal-open');
+  window.scrollTo(0,0);
 }
 function saveTBR() {
   var title = document.getElementById('tbrTitle').value.trim();
