@@ -1693,6 +1693,16 @@ function renderShelf() {
   });
 }
 
+var expandedCouples = {};
+
+function toggleCouple(key) {
+  expandedCouples[key] = !expandedCouples[key];
+  var el = document.getElementById('couple-books-' + CSS.escape(key));
+  var arrow = document.getElementById('couple-arrow-' + CSS.escape(key));
+  if (el) el.style.display = expandedCouples[key] ? 'block' : 'none';
+  if (arrow) arrow.textContent = expandedCouples[key] ? '▲' : '▼';
+}
+
 function renderCouples() {
   const list = document.getElementById('couplesList');
   const empty = document.getElementById('emptyCouples');
@@ -1712,6 +1722,10 @@ function renderCouples() {
   });
 
   list.innerHTML = Object.values(groups).map(function(group) {
+    var key = group.name.toLowerCase();
+    var isOpen = !!expandedCouples[key];
+    var safeKey = key.replace(/"/g, '&quot;');
+
     var booksHTML = group.books.map(function(b) {
       var realIdx = books.indexOf(b);
       var emoji = b.emoji || '📖';
@@ -1730,9 +1744,20 @@ function renderCouples() {
         + '</div>';
     }).join('');
 
-    return '<div style="margin-bottom:18px">'
-      + '<div style="font-size:15px;font-weight:700;color:var(--deep);padding:6px 0 8px;border-bottom:1px solid var(--border);margin-bottom:8px">💕 ' + group.name + '</div>'
+    var count = group.books.length;
+    var countLabel = count + ' ' + (count === 1 ? 'book' : 'books');
+
+    return '<div style="margin-bottom:10px;border:1px solid var(--border);border-radius:14px;overflow:hidden">'
+      + '<div onclick="toggleCouple(\'' + safeKey + '\')" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--card);cursor:pointer;">'
+      + '<div>'
+      + '<div style="font-size:15px;font-weight:700;color:var(--deep)">💕 ' + group.name + '</div>'
+      + '<div style="font-size:11px;color:var(--muted);margin-top:2px">' + countLabel + '</div>'
+      + '</div>'
+      + '<span id="couple-arrow-' + safeKey + '" style="color:var(--muted);font-size:11px">' + (isOpen ? '▲' : '▼') + '</span>'
+      + '</div>'
+      + '<div id="couple-books-' + safeKey + '" style="display:' + (isOpen ? 'block' : 'none') + ';padding:10px 12px 6px">'
       + booksHTML
+      + '</div>'
       + '</div>';
   }).join('');
 }
