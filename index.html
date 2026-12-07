@@ -107,6 +107,9 @@
     justify-content: space-around;
   }
   .stat-item { text-align: center; flex: 1; }
+  .stat-filter-btn { border-radius: 10px; transition: background 0.15s; padding: 4px 2px; }
+  .stat-filter-btn.format-active { background: rgba(255,255,255,0.15); }
+  .stat-filter-btn.format-active .stat-label { color: white; }
   .stat-num {
     font-family: 'Cormorant Garamond', serif;
     font-size: 26px;
@@ -689,12 +692,12 @@
 </div>
 
 <div class="stats-strip">
-  <div class="stat-item">
+  <div class="stat-item stat-filter-btn" id="statBooksBtn" onclick="toggleFormatFilter('books')" style="cursor:pointer;">
     <div class="stat-num" id="statsTotal">0</div>
     <div class="stat-label">📚 Books</div>
   </div>
   <div class="stat-divider"></div>
-  <div class="stat-item">
+  <div class="stat-item stat-filter-btn" id="statFanficsBtn" onclick="toggleFormatFilter('fanfics')" style="cursor:pointer;">
     <div class="stat-num" id="statsFanfics">0</div>
     <div class="stat-label">✍️ Fanfics</div>
   </div>
@@ -1321,6 +1324,7 @@ let currentRating = 0;
 let currentSpicy = 0;
 let selectedTropes = [];
 let currentFilter = 'all';
+let currentFormatFilter = 'all'; // 'all' | 'books' | 'fanfics'
 let currentLibraryYear = 'all';
 let currentCoupleFilter = 'all';
 let currentCoverDataURL = null;
@@ -1502,6 +1506,12 @@ function renderBooks() {
   }
 
   let filtered = books;
+  // Filter by format (books vs fanfics strip tap)
+  if (currentFormatFilter === 'books') {
+    filtered = filtered.filter(b => b.format !== 'fanfic');
+  } else if (currentFormatFilter === 'fanfics') {
+    filtered = filtered.filter(b => b.format === 'fanfic');
+  }
   // Filter by year
   if (currentLibraryYear !== 'all') {
     filtered = filtered.filter(function(b) {
@@ -1847,6 +1857,22 @@ function setLibraryYear(y, el) {
 function filterBooks(key,el) {
   document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
   el.classList.add('active'); currentFilter=key; renderBooks();
+}
+function toggleFormatFilter(type) {
+  if (currentFormatFilter === type) {
+    currentFormatFilter = 'all';
+  } else {
+    currentFormatFilter = type;
+  }
+  document.getElementById('statBooksBtn').classList.toggle('format-active', currentFormatFilter === 'books');
+  document.getElementById('statFanficsBtn').classList.toggle('format-active', currentFormatFilter === 'fanfics');
+  // Switch to Library tab if not already there
+  var libTab = document.querySelector('.tab[onclick*="library"]');
+  if (libTab && !libTab.classList.contains('active')) {
+    switchTab('library');
+  } else {
+    renderBooks();
+  }
 }
 function filterCouples(key,el) {
   document.querySelectorAll('.couple-tab').forEach(c=>c.classList.remove('active'));
