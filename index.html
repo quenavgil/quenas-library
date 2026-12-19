@@ -1981,12 +1981,17 @@ function openAddModal() {
 
   const m = document.getElementById('addModal');
   m.classList.add('open'); document.body.classList.add('modal-open');
-  const mb = m.querySelector('.modal-body');
-  if(mb) { mb.scrollTop = 0; }
-  m.scrollTop = 0;
-  setTimeout(function(){ if(mb) mb.scrollTop = 0; m.scrollTop = 0; }, 50);
-  setTimeout(function(){ if(mb) mb.scrollTop = 0; m.scrollTop = 0; }, 200);
-  setTimeout(function(){ if(mb) mb.scrollTop = 0; m.scrollTop = 0; }, 400);
+  resetModalScroll(m);
+}
+// The scrolling element is the inner .modal (overflow-y:auto), so reset it plus the overlay and body
+function resetModalScroll(overlay) {
+  function reset() {
+    overlay.scrollTop = 0;
+    overlay.querySelectorAll('.modal, .modal-body').forEach(function(el){ el.scrollTop = 0; });
+  }
+  reset();
+  requestAnimationFrame(reset);
+  [50, 200, 400].forEach(function(t){ setTimeout(reset, t); });
 }
 function closeAddModal() { document.getElementById('addModal').classList.remove('open'); document.body.classList.remove('modal-open'); var btn=document.getElementById('saveBookBtn'); if(btn){btn.disabled=false;btn.textContent=btn.textContent.includes('Changes')?'Save Changes ✨':'Save to My Shelf ✨';} window.scrollTo(0,0); }
 
@@ -2249,12 +2254,7 @@ function openEditModal(idx) {
   const editModal = document.getElementById('addModal');
   editModal.classList.add('open');
   document.body.classList.add('modal-open');
-  const editBody = editModal.querySelector('.modal-body');
-  if (editBody) { editBody.scrollTop = 0; }
-  editModal.scrollTop = 0;
-  setTimeout(function(){ if(editBody) editBody.scrollTop = 0; editModal.scrollTop = 0; }, 50);
-  setTimeout(function(){ if(editBody) editBody.scrollTop = 0; editModal.scrollTop = 0; }, 200);
-  setTimeout(function(){ if(editBody) editBody.scrollTop = 0; editModal.scrollTop = 0; }, 400);
+  resetModalScroll(editModal);
 }
 
 // RE-READ
