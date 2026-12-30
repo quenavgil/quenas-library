@@ -443,6 +443,32 @@
   .stat-card-icon { font-size: 22px; margin-bottom: 8px; }
   .stat-card-val { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 600; color: var(--deep); line-height: 1; }
   .stat-card-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* WRAPPED ANIMATIONS */
+  @keyframes wFadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes wPop { 0% { opacity: 0; transform: scale(0.7); } 70% { transform: scale(1.06); } 100% { opacity: 1; transform: scale(1); } }
+  @keyframes wGrowX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes wGrowY { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  @keyframes wTwinkle { 0%, 100% { opacity: 0.15; transform: scale(0.8) rotate(0deg); } 50% { opacity: 0.9; transform: scale(1.15) rotate(18deg); } }
+  @keyframes wShimmer { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+  @keyframes wConfetti { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(220px) rotate(540deg); opacity: 0; } }
+  .wrapped-hero { background-size: 200% 200%; animation: wShimmer 9s linear infinite alternate; }
+  .wsparkle { position: absolute; font-size: 14px; pointer-events: none; animation: wTwinkle 3s ease-in-out infinite; }
+  .wconfetti { position: absolute; top: -12px; pointer-events: none; animation: wConfetti 2.2s ease-in forwards; }
+  .wrapped-progress { display: inline-block; margin-top: 14px; background: rgba(255,255,255,0.14); color: white; font-size: 12px; padding: 5px 12px; border-radius: 20px; }
+  .wrapped-anim > * { animation: wFadeUp 0.55s cubic-bezier(0.22, 0.8, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+  .wrapped-anim .wrapped-count { display: inline-block; animation: wPop 0.6s ease both; animation-delay: 0.25s; }
+  .wrapped-anim .stat-card { animation: wPop 0.5s ease both; animation-delay: calc(350ms + var(--j, 0) * 90ms); }
+  .stat-card:nth-child(1) { --j: 0; } .stat-card:nth-child(2) { --j: 1; } .stat-card:nth-child(3) { --j: 2; } .stat-card:nth-child(4) { --j: 3; }
+  .trope-bar-fill { transform-origin: left; animation: wGrowX 0.8s cubic-bezier(0.22, 0.8, 0.3, 1) both; animation-delay: calc(var(--d, 0) * 90ms + 300ms); }
+  .month-fill { transform-origin: bottom; animation: wGrowY 0.7s cubic-bezier(0.22, 0.8, 0.3, 1) both; animation-delay: calc(var(--d, 0) * 50ms + 300ms); }
+  .wfact { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text); }
+  .wfact:last-child { border-bottom: none; }
+  .wfact-icon { font-size: 20px; width: 28px; text-align: center; }
+  .wfact-val { margin-left: auto; font-weight: 600; color: var(--plum); text-align: right; }
+  @media (prefers-reduced-motion: reduce) {
+    .wrapped-hero, .wsparkle, .wrapped-anim > *, .wrapped-anim .wrapped-count, .wrapped-anim .stat-card, .trope-bar-fill, .month-fill { animation: none !important; }
+  }
   .trope-chart { background: white; border-radius: 16px; padding: 18px; box-shadow: 0 2px 8px rgba(61,43,53,0.06); }
   .trope-chart-title { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 600; color: var(--deep); margin-bottom: 14px; }
   .trope-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
@@ -795,17 +821,28 @@
 
   <div class="wrapped-hero">
     <div style="position:absolute;top:12px;right:16px;font-family:'Cormorant Garamond',serif;font-size:50px;font-weight:600;color:var(--gold);opacity:0.2;line-height:1" id="wrappedYearBig">2026</div>
+    <span class="wsparkle" style="left:66%;top:16%;animation-delay:0s">✨</span>
+    <span class="wsparkle" style="left:90%;top:46%;font-size:11px;animation-delay:0.8s">✨</span>
+    <span class="wsparkle" style="left:74%;top:44%;font-size:12px;animation-delay:1.6s">💫</span>
+    <span class="wsparkle" style="left:84%;top:78%;animation-delay:2.2s">✨</span>
     <div class="wrapped-headline">Quena's reading year</div>
     <div style="display:flex;align-items:flex-end;gap:24px;margin-top:4px">
       <div>
         <div class="wrapped-count" id="wrappedCount">0</div>
-        <div class="wrapped-sub">📚 books</div>
+        <div class="wrapped-sub">📚 books finished</div>
       </div>
       <div>
         <div class="wrapped-count" id="wrappedFanficCount" style="font-size:36px">0</div>
-        <div class="wrapped-sub">✍️ fanfics</div>
+        <div class="wrapped-sub">✍️ fanfics finished</div>
       </div>
     </div>
+    <div class="wrapped-progress" id="wrappedProgressChip" style="display:none"></div>
+  </div>
+
+  <!-- In progress -->
+  <div class="trope-chart" id="wrappedInProgressCard" style="display:none;margin-bottom:16px">
+    <div class="trope-chart-title">📖 Still in progress</div>
+    <div id="wrappedInProgressList"></div>
   </div>
 
   <!-- Reading goal -->
@@ -852,6 +889,10 @@
       <div class="stat-card-val" id="wrappedGenres">0</div>
       <div class="stat-card-label">Genres read</div>
     </div>
+  </div>
+  <div class="trope-chart" id="wrappedFunCard" style="display:none;margin-bottom:16px">
+    <div class="trope-chart-title">✨ Fun facts</div>
+    <div id="wrappedFunFacts"></div>
   </div>
   <div class="trope-chart" id="tropeChart">
     <div class="trope-chart-title">Trope Breakdown</div>
@@ -1765,7 +1806,8 @@ let wrappedYear = new Date().getFullYear();
 
 function changeYear(dir) {
   wrappedYear += dir;
-  renderWrapped();
+  renderWrapped(true);
+  playWrappedAnim();
 }
 
 function saveGoal() {
@@ -1778,36 +1820,113 @@ function loadGoal(yr) {
   try { return parseInt(localStorage.getItem('quena-goal-'+yr))||0; } catch(e) { return 0; }
 }
 
-function renderWrapped() {
+var wrappedReduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function wEsc(t) { return String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function playWrappedAnim() {
+  var t = document.getElementById('tab-wrapped');
+  Array.prototype.forEach.call(t.children, function(c, i) { c.style.setProperty('--i', i); });
+  t.classList.remove('wrapped-anim');
+  void t.offsetWidth;
+  t.classList.add('wrapped-anim');
+}
+
+function countUp(id, target, opts) {
+  opts = opts || {};
+  var el = document.getElementById(id);
+  if (!el) return;
+  var dec = opts.decimals || 0, pre = opts.prefix || '', suf = opts.suffix || '';
+  function fmt(v) { return pre + v.toFixed(dec) + suf; }
+  if (el._raf) cancelAnimationFrame(el._raf);
+  if (!opts.animate || wrappedReduceMotion || !isFinite(target) || target === 0) { el.textContent = fmt(target); return; }
+  var t0 = null, dur = 900;
+  function step(ts) {
+    if (!t0) t0 = ts;
+    var p = Math.min((ts - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmt(target * e);
+    if (p < 1) el._raf = requestAnimationFrame(step); else el.textContent = fmt(target);
+  }
+  el._raf = requestAnimationFrame(step);
+}
+
+function wrappedConfetti() {
+  if (wrappedReduceMotion) return;
+  var hero = document.querySelector('.wrapped-hero');
+  if (!hero) return;
+  var bits = ['🎉','✨','📚','💖','⭐'];
+  for (var i = 0; i < 18; i++) {
+    var sp = document.createElement('span');
+    sp.className = 'wconfetti';
+    sp.textContent = bits[i % bits.length];
+    sp.style.left = (Math.random() * 92) + '%';
+    sp.style.fontSize = (12 + Math.random() * 10) + 'px';
+    sp.style.animationDelay = (Math.random() * 0.8) + 's';
+    hero.appendChild(sp);
+    (function(n){ setTimeout(function(){ if (n.parentNode) n.parentNode.removeChild(n); }, 3400); })(sp);
+  }
+}
+
+function renderWrapped(animate) {
   document.getElementById('wrappedYear').textContent = wrappedYear;
   document.getElementById('wrappedYearBig').textContent = wrappedYear;
 
-  // Filter books for selected year
+  // Finished stats: only books/fanfics that are completed (not started-without-an-end-date)
   const yearBooks = books.filter(b => {
+    if (b.dateStart && !b.dateEnd) return false;
     const d = b.dateEnd || b.dateStart || b.added;
     return d && new Date(d).getFullYear() === wrappedYear;
   });
+  // In progress: started this year, no end date yet. Shown separately, never counted as finished.
+  const inProgress = books.filter(b => b.dateStart && !b.dateEnd && new Date(b.dateStart).getFullYear() === wrappedYear);
 
   const booksOnly = yearBooks.filter(b=>b.format!=='fanfic');
   const fanfics = yearBooks.filter(b=>b.format==='fanfic');
 
-  document.getElementById('wrappedCount').textContent = booksOnly.length;
-  document.getElementById('wrappedFanficCount').textContent = fanfics.length;
+  countUp('wrappedCount', booksOnly.length, {animate: animate});
+  countUp('wrappedFanficCount', fanfics.length, {animate: animate});
 
-  // Ratings and spice count fanfics too
+  // In-progress chip + list
+  const ipBooks = inProgress.filter(b=>b.format!=='fanfic').length;
+  const ipFics = inProgress.filter(b=>b.format==='fanfic').length;
+  const chip = document.getElementById('wrappedProgressChip');
+  const ipCard = document.getElementById('wrappedInProgressCard');
+  if (inProgress.length) {
+    var parts = [];
+    if (ipBooks) parts.push(ipBooks + (ipBooks === 1 ? ' book' : ' books'));
+    if (ipFics) parts.push(ipFics + (ipFics === 1 ? ' fanfic' : ' fanfics'));
+    chip.textContent = '📖 + ' + parts.join(' · ') + ' in progress';
+    chip.style.display = 'inline-block';
+    ipCard.style.display = 'block';
+    document.getElementById('wrappedInProgressList').innerHTML = inProgress.map(function(b) {
+      var realIdx = books.indexOf(b);
+      var icon = b.format === 'fanfic' ? '🪶' : b.format === 'audio' ? '🎧' : b.format === 'ebook' ? '📱' : '📚';
+      return '<div onclick="openDetail(' + realIdx + ')" style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer">'
+        + '<span style="font-size:18px;width:26px;text-align:center">' + icon + '</span>'
+        + '<div style="min-width:0;flex:1"><div style="font-size:13px;font-weight:600;color:var(--deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + wEsc(b.title) + '</div>'
+        + '<div style="font-size:11px;color:var(--muted)">' + wEsc(b.author || '') + '</div></div>'
+        + '<span style="font-size:11px;color:var(--plum);font-weight:600">' + (b.format === 'fanfic' ? 'fanfic' : 'book') + '</span>'
+        + '</div>';
+    }).join('');
+  } else {
+    chip.style.display = 'none';
+    ipCard.style.display = 'none';
+  }
+
+  // Ratings and spice (finished only; fanfics included)
   const rated=yearBooks.filter(b=>b.rating>0);
-  const avg=rated.length?(rated.reduce((a,b)=>a+b.rating,0)/rated.length).toFixed(1):'—';
-  document.getElementById('wrappedAvg').textContent=avg!=='—'?'⭐'+avg:'—';
+  if (rated.length) countUp('wrappedAvg', rated.reduce((a,b)=>a+b.rating,0)/rated.length, {animate: animate, decimals: 1, prefix: '⭐'});
+  else document.getElementById('wrappedAvg').textContent = '—';
 
   const spiced=yearBooks.filter(b=>b.spicy>0);
-  const avgSpicy=spiced.length?(spiced.reduce((a,b)=>a+b.spicy,0)/spiced.length).toFixed(1):'—';
-  document.getElementById('wrappedSpicy').textContent=avgSpicy!=='—'?avgSpicy+'🔥':'—';
+  if (spiced.length) countUp('wrappedSpicy', spiced.reduce((a,b)=>a+b.spicy,0)/spiced.length, {animate: animate, decimals: 1, suffix: '🔥'});
+  else document.getElementById('wrappedSpicy').textContent = '—';
 
-  document.getElementById('wrappedCouples').textContent=yearBooks.filter(b=>b.couple&&b.couple.trim()).length;
+  countUp('wrappedCouples', yearBooks.filter(b=>b.couple&&b.couple.trim()).length, {animate: animate});
   const genres=new Set(yearBooks.map(b=>b.genre).filter(Boolean));
-  document.getElementById('wrappedGenres').textContent=genres.size;
+  countUp('wrappedGenres', genres.size, {animate: animate});
 
-  // Goal counts books + fanfics together
+  // Goal counts finished books + fanfics together
   const goal = loadGoal(wrappedYear);
   const goalInput = document.getElementById('goalInput');
   goalInput.value = goal || '';
@@ -1816,9 +1935,16 @@ function renderWrapped() {
     document.getElementById('goalBarWrap').style.display='block';
     document.getElementById('goalEmpty').style.display='none';
     const pct = Math.min(Math.round(totalRead/goal*100), 100);
-    document.getElementById('goalBar').style.width = pct+'%';
-    document.getElementById('goalPct').textContent = pct+'%';
+    const bar = document.getElementById('goalBar');
+    if (animate && !wrappedReduceMotion) {
+      bar.style.width = '0%';
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){ bar.style.width = pct+'%'; }); });
+    } else {
+      bar.style.width = pct+'%';
+    }
+    countUp('goalPct', pct, {animate: animate, suffix: '%'});
     document.getElementById('goalProgressText').textContent = totalRead+' of '+goal+' read';
+    if (animate && totalRead >= goal) setTimeout(wrappedConfetti, 700);
   } else {
     document.getElementById('goalBarWrap').style.display='none';
     document.getElementById('goalEmpty').style.display='block';
@@ -1833,6 +1959,7 @@ function renderWrapped() {
 
   // Monthly breakdown
   var monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var fullMonths = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   var monthlyCounts = Array(12).fill(0);
   yearBooks.forEach(function(b) {
     var d = b.dateEnd || b.dateStart;
@@ -1846,18 +1973,47 @@ function renderWrapped() {
       return '<div style="display:flex;flex-direction:column;align-items:center;gap:2px;flex:1">'
         + '<div style="font-size:10px;color:var(--muted);font-weight:600">' + (count||'') + '</div>'
         + '<div style="width:100%;background:var(--border);border-radius:4px;height:50px;display:flex;align-items:flex-end">'
-        + '<div style="width:100%;background:var(--plum);border-radius:4px;height:' + pct + '%;min-height:' + (count?4:0) + 'px;transition:height 0.3s"></div>'
+        + '<div class="month-fill" style="--d:' + i + ';width:100%;background:var(--plum);border-radius:4px;height:' + pct + '%;min-height:' + (count?4:0) + 'px"></div>'
         + '</div>'
         + '<div style="font-size:9px;color:var(--muted)">' + monthNames[i] + '</div>'
         + '</div>';
     }).join('');
   }
 
-    if(!sorted.length){barsEl.innerHTML='<div style="font-size:13px;color:var(--muted);text-align:center;padding:16px 0;">No data for '+wrappedYear+' yet!</div>';return;}
-  barsEl.innerHTML=sorted.map(([k,v])=>`
+  // Fun facts (finished only)
+  var facts = [];
+  var coupleCounts = {};
+  yearBooks.forEach(function(b) {
+    if (b.couple && b.couple.trim()) {
+      var k = b.couple.trim().toLowerCase();
+      if (!coupleCounts[k]) coupleCounts[k] = { name: b.couple.trim(), n: 0 };
+      coupleCounts[k].n++;
+    }
+  });
+  var topCouple = Object.values(coupleCounts).sort(function(a,b){ return b.n - a.n; })[0];
+  if (topCouple) facts.push(['💕', 'Most-read ship', wEsc(topCouple.name) + ' (' + topCouple.n + ')']);
+  if (sorted.length) facts.push(['🎭', 'Favorite trope', wEsc(TROPES_MAP[sorted[0][0]] || sorted[0][0])]);
+  var busiest = monthlyCounts.indexOf(Math.max.apply(null, monthlyCounts));
+  if (monthlyCounts[busiest] > 0) facts.push(['📅', 'Busiest month', fullMonths[busiest] + ' (' + monthlyCounts[busiest] + ')']);
+  var fives = yearBooks.filter(b=>b.rating===5).length;
+  if (fives) facts.push(['⭐', 'Five-star reads', String(fives)]);
+  var maxSpice = yearBooks.filter(b=>b.spicy===5).length;
+  if (maxSpice) facts.push(['🔥', 'Max-spice reads', String(maxSpice)]);
+  var funCard = document.getElementById('wrappedFunCard');
+  if (facts.length) {
+    funCard.style.display = 'block';
+    document.getElementById('wrappedFunFacts').innerHTML = facts.map(function(f) {
+      return '<div class="wfact"><span class="wfact-icon">' + f[0] + '</span><span>' + f[1] + '</span><span class="wfact-val">' + f[2] + '</span></div>';
+    }).join('');
+  } else {
+    funCard.style.display = 'none';
+  }
+
+  if(!sorted.length){barsEl.innerHTML='<div style="font-size:13px;color:var(--muted);text-align:center;padding:16px 0;">No data for '+wrappedYear+' yet!</div>';return;}
+  barsEl.innerHTML=sorted.map(([k,v],i)=>`
     <div class="trope-bar-row">
       <div class="trope-bar-label">${TROPES_MAP[k]||k}</div>
-      <div class="trope-bar-track"><div class="trope-bar-fill" style="width:${Math.round(v/max*100)}%"></div></div>
+      <div class="trope-bar-track"><div class="trope-bar-fill" style="--d:${i};width:${Math.round(v/max*100)}%"></div></div>
       <div class="trope-bar-count">${v}</div>
     </div>`).join('');
 }
@@ -1867,6 +2023,7 @@ function switchTab(name) {
   document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',names[i]===name));
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   document.getElementById('tab-'+name).classList.add('active');
+  if (name === 'wrapped') { renderWrapped(true); playWrappedAnim(); }
 }
 
 function setLibraryYear(y, el) {
